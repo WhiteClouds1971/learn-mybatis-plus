@@ -4,8 +4,11 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.my.mybatispluslearn.entity.User;
 import com.my.mybatispluslearn.repository.UserRepository;
 import com.baomidou.mybatisplus.extension.repository.IRepository;
@@ -20,7 +23,7 @@ public class RepositoryTest {
     UserRepository userRepository;
 
     @Test
-    public void save(){
+    public void save() {
         User user = new User();
         user.setName("123");
         user.setEmail("jjj@dkkdk.com");
@@ -28,7 +31,7 @@ public class RepositoryTest {
     }
 
     @Test
-    public void saveBatch(){
+    public void saveBatch() {
         // 假设有一组 User 实体对象
         List<User> users = Arrays.asList(
                 User.builder().name("Alice").email("alice@example.com").build(),
@@ -48,7 +51,7 @@ public class RepositoryTest {
     }
 
     @Test
-    public void saveOrUpdate(){
+    public void saveOrUpdate() {
         User user = User.builder().id(1L).name("1234").email("ghjk@rew.com").build();
         userRepository.saveOrUpdate(user);
 
@@ -57,46 +60,46 @@ public class RepositoryTest {
     }
 
     @Test
-    public void saveOrUpdateBatch(){
+    public void saveOrUpdateBatch() {
         List<User> users = Arrays.asList(
                 User.builder().id(1L).name("Alice").email("alice@example.com").build(),
                 User.builder().id(2L).name("Bob").email("bob@example.com").build(),
                 User.builder().id(443L).name("Charlie").email("charlie@example.com").build()
         );
 
-        userRepository.saveOrUpdateBatch(users,IRepository.DEFAULT_BATCH_SIZE);
-        userRepository.saveOrUpdateBatch(users,2);
+        userRepository.saveOrUpdateBatch(users, IRepository.DEFAULT_BATCH_SIZE);
+        userRepository.saveOrUpdateBatch(users, 2);
     }
 
     @Test
-    public void remove(){
+    public void remove() {
         QueryWrapper<User> q = new QueryWrapper<>();
-        q.eq("id",5);
+        q.eq("id", 5);
         userRepository.remove(q);
 
         userRepository.removeById(1);
 
         HashMap<String, Object> map = new HashMap<>();
-        map.put("id",1);
-        map.put("name","123");
+        map.put("id", 1);
+        map.put("name", "123");
         userRepository.removeByMap(map);
 
-        userRepository.removeByIds(Arrays.asList(),true);
+        userRepository.removeByIds(Arrays.asList(), true);
 //        userRepository.removeByIds(Arrays.asList(),false);
     }
 
     @Test
-    public void update(){
-        User user = User.builder().name("123").age(678).email("dsa").id(1L). build();
+    public void update() {
+        User user = User.builder().name("123").age(678).email("dsa").id(1L).build();
         userRepository.update(
                 new UpdateWrapper<User>()
-                        .eq("id",1)
-                        .set("name","ddddd")
+                        .eq("id", 1)
+                        .set("name", "ddddd")
         );
 
         userRepository.update(
                 user,
-                new UpdateWrapper<User>().eq("id",1)
+                new UpdateWrapper<User>().eq("id", 1)
         );
 
         userRepository.updateById(user);
@@ -106,6 +109,87 @@ public class RepositoryTest {
                 User.builder().name("133334").id(2L).build()
         );
 
-        userRepository.updateBatchById(list,1);
+        userRepository.updateBatchById(list, 1);
+    }
+
+    @Test
+    public void get() {
+        User user = userRepository.getById(1L);
+        System.out.println(user);
+
+        System.out.println(
+                userRepository.getOne(
+                        new QueryWrapper<User>()
+                                .eq("id", 1L)
+                )
+        );
+
+        System.out.println(
+                userRepository.getMap(
+                        new QueryWrapper<User>()
+                                .eq("id", 1L)
+                )
+        );
+        String name = userRepository.getObj(
+                new QueryWrapper<User>()
+                        .select("name")
+                        .eq("id", 1),
+                obj -> (String) obj
+        );
+        System.out.println(
+                name
+        );
+    }
+
+    @Test
+    public void list(){
+        userRepository.list().forEach(System.out::println);
+        userRepository.list(
+                new QueryWrapper<User>()
+                        .ge("age",25)
+        ).forEach(System.out::println);
+        userRepository.listByIds(Arrays.asList(1,2)).forEach(System.out::println);
+
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("id",1);
+        userRepository.listByMap(
+                map
+        ).forEach(System.out::println);
+        userRepository.listMaps().forEach(System.out::println);
+        userRepository.listMaps(
+                new QueryWrapper<User>()
+                        .ge("age",25)
+        ).forEach(System.out::println);
+
+        List<User> strings = userRepository.listObjs(
+                Wrappers.<User>lambdaQuery()
+                        .select(User::getName,User::getAge)
+                        .ge(User::getAge, 25),
+                obj -> {
+                    return  ((User) obj);
+                }
+        );
+        strings.forEach(System.out::println);
+    }
+
+    @Test
+    public void page(){
+        Page<User> userPage = new Page<>(1, 10);
+        userRepository.page(userPage).getRecords().forEach(System.out::println);
+
+        userRepository.page(
+                userPage,
+                Wrappers.<User>lambdaQuery()
+                        .eq(User::getId,1)
+                ).getRecords().forEach(System.out::println);
+    }
+
+    @Test
+    public void count(){
+        System.out.println(userRepository.count());
+        System.out.println(userRepository.count(
+                Wrappers.<User>lambdaQuery()
+                        .eq(User::getId,1)
+        ));
     }
 }

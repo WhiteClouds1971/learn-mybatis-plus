@@ -1,6 +1,7 @@
 package com.my.mybatispluslearn.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.spring.activerecord.Model;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @TableName("`user`")
-public class User {
+public class User extends Model<User> {
     private Long id;
     private String name;
     private Integer age;
